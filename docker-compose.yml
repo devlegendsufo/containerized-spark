@@ -1,0 +1,101 @@
+
+services:
+
+  spark-master:
+    image: spark-base:4.2.1
+    container_name: spark-master
+
+    hostname: spark-master
+
+    command:
+      - /opt/spark/bin/spark-class
+      - org.apache.spark.deploy.master.Master
+      - --host
+      - spark-master
+      - --port
+      - "7077"
+      - --webui-port
+      - "8080"
+
+    ports:
+      - "8080:8080"
+      - "7077:7077"
+
+    restart: unless-stopped
+
+    init: true
+
+
+  spark-worker-1:
+    image: spark-base:4.2.1
+    container_name: spark-worker-1
+    hostname: spark-worker-1
+    depends_on:
+      - spark-master
+    command:
+      - /opt/spark/bin/spark-class
+      - org.apache.spark.deploy.worker.Worker
+      - spark://spark-master:7077
+      - --cores
+      - "2"
+      - --memory
+      - 2G
+    restart: unless-stopped
+    init: true
+
+  spark-worker-2:
+    image: spark-base:4.2.1
+    container_name: spark-worker-2
+    hostname: spark-worker-2
+    depends_on:
+      - spark-master
+    command:
+      - /opt/spark/bin/spark-class
+      - org.apache.spark.deploy.worker.Worker
+      - spark://spark-master:7077
+      - --cores
+      - "2"
+      - --memory
+      - 2G
+    restart: unless-stopped
+    init: true
+
+  spark-worker-3:
+    image: spark-base:4.2.1
+    container_name: spark-worker-3
+    hostname: spark-worker-3
+    depends_on:
+      - spark-master
+    command:
+      - /opt/spark/bin/spark-class
+      - org.apache.spark.deploy.worker.Worker
+      - spark://spark-master:7077
+      - --cores
+      - "2"
+      - --memory
+      - 2G
+    restart: unless-stopped
+    init: true
+
+
+  spark-client:
+    image: spark-base:4.2.1
+    container_name: spark-client
+    hostname: spark-client
+
+    depends_on:
+      - spark-master
+
+    volumes:
+      - ./applications:/opt/applications:ro
+
+    ports:
+      - "4040:4040"
+
+    command:
+      - bash
+      - -lc
+      - sleep infinity
+
+    init: true
+    restart: unless-stopped
